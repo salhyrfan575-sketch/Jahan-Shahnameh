@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "index.html"
+      - "fonts/**"
       - ".github/workflows/publish-shahnameh.yml"
   workflow_dispatch:
 
