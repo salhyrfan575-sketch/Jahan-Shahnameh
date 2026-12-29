@@ -28,7 +28,7 @@ const road=add(new THREE.PlaneGeometry(16,420),asphalt,0,-.08,-170);road.rotatio
 for(let side of [-1,1]){const edge=add(new THREE.BoxGeometry(.22,.16,420),curb,side*8.05,-.01,-170);for(let z=25;z>-380;z-=7)add(new THREE.BoxGeometry(.13,.018,3.1),white,side*7.55,.012,z)}
 for(let z=22;z>-390;z-=12)add(new THREE.BoxGeometry(.13,.018,5.3),white,0,.012,z);
 const buildingMats=[mat(0xb9a68c,.9),mat(0xc9b89d,.9),mat(0x9f907b,.92)];
-for(let side of [-1,1])for(let i=0;i<30;i++){let z=-i*13-14,x=side*(15+(i%3)*3),h=5+(i%5)*1.6;let b=add(new THREE.BoxGeometry(6+(i%2),h,7),buildingMats[i%3],x,h/2-.2,z);for(let row=0;row<Math.floor(h/1.6);row++)for(let col=-1;col<=1;col++)add(new THREE.BoxGeometry(.55,.7,.035),glass,x+col*1.65,.9+row*1.35,z+3.53,b)}
+for(let side of [-1,1])for(let i=0;i<30;i++){let z=-i*13-14,x=side*(15+(i%3)*3),h=5+(i%5)*1.6;let b=add(new THREE.BoxGeometry(6+(i%2),h,7),buildingMats[i%3],x,h/2-.2,z);for(let row=0;row<Math.floor(h/1.6);row++)for(let col=-1;col<=1;col++)add(new THREE.BoxGeometry(.55,.7,.035),glass,col*1.65,-h/2+.9+row*1.35,3.53,b)}
 function makePalm(x,z){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);const trunk=add(new THREE.CylinderGeometry(.16,.27,4.7,12),trunkMat,0,2.35,0,g);trunk.rotation.z=.035;
  for(let a=0;a<9;a++){let q=a*Math.PI*2/9;const fr=add(new THREE.ConeGeometry(.22,3.3,7),palmMat,Math.cos(q)*1.1,4.55+Math.sin(q)*.35,Math.sin(q)*1.1,g);fr.rotation.z=-Math.cos(q)*.8;fr.rotation.x=Math.sin(q)*.8}
  for(let k=0;k<5;k++){const fruit=add(new THREE.SphereGeometry(.12,10,8),mat(0x88602b,.7),Math.cos(k*1.25)*.28,4.2,Math.sin(k*1.25)*.28,g)}
