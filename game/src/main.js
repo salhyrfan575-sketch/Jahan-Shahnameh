@@ -1,10 +1,17 @@
 import * as THREE from 'three';
 const root=document.querySelector('#app'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9db2c0);scene.fog=new THREE.Fog(0x9db2c0,45,190);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,240);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9eaff,0x64503b,1.7));const sun=new THREE.DirectionalLight(0xffd5a2,3);sun.position.set(-25,38,-20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9eaff,0x64503b,1.55));const sun=new THREE.DirectionalLight(0xffd5a2,2.7);sun.position.set(-25,38,-20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=7;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const asphalt=mat(0x303437,.48,.12),sand=mat(0x927c5d),white=mat(0xe4ddc9),beige=mat(0xb7a58a),glass=mat(0x1b343d,.2,.3),palm=mat(0x20533a),trunk=mat(0x6d4b30),burgundy=mat(0x65091f,.22,.75),rubber=mat(0x101214,.9),alloy=mat(0xaab0b5,.23,.85);
+// Procedural asphalt: fine grain, worn patches, faint cracks and paired tire wear.
+const roadCanvas=document.createElement('canvas');roadCanvas.width=1024;roadCanvas.height=2048;const rc=roadCanvas.getContext('2d');rc.fillStyle='#303234';rc.fillRect(0,0,1024,2048);
+for(let i=0;i<26000;i++){const x=Math.random()*1024,y=Math.random()*2048,v=35+Math.random()*45;rc.fillStyle='rgba('+v+','+v+','+v+', '+(.025+Math.random()*.07)+')';rc.fillRect(x,y,1+Math.random()*3,1+Math.random()*3)}
+for(let i=0;i<34;i++){let x=Math.random()*1024,y=Math.random()*2048;rc.strokeStyle='rgba(12,13,14,.18)';rc.lineWidth=1+Math.random()*2;rc.beginPath();rc.moveTo(x,y);for(let j=0;j<5;j++){x+=(Math.random()-.5)*35;y+=12+Math.random()*35;rc.lineTo(x,y)}rc.stroke()}
+for(const x of [365,659]){rc.strokeStyle='rgba(12,13,14,.20)';rc.lineWidth=15;rc.beginPath();rc.moveTo(x,0);rc.bezierCurveTo(x-12,550,x+15,1450,x,2048);rc.stroke();rc.strokeStyle='rgba(105,105,100,.07)';rc.lineWidth=3;rc.stroke()}
+const roadTexture=new THREE.CanvasTexture(roadCanvas);roadTexture.wrapS=roadTexture.wrapT=THREE.RepeatWrapping;roadTexture.colorSpace=THREE.SRGBColorSpace;roadTexture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+const asphalt=new THREE.MeshStandardMaterial({color:0xffffff,map:roadTexture,roughness:.92,metalness:0});
+const sand=mat(0x927c5d,.96),white=mat(0xe4ddc9,.8),beige=mat(0xb7a58a,.88),glass=mat(0x1b343d,.2,.3),palm=mat(0x20533a,.9),trunk=mat(0x6d4b30,.95),burgundy=mat(0x65091f,.32,.48),rubber=mat(0x101214,.96),alloy=mat(0xaab0b5,.32,.7);
 function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 mesh(new THREE.PlaneGeometry(300,300),sand,0,-.2,-70).rotation.x=-Math.PI/2;mesh(new THREE.PlaneGeometry(15,240),asphalt,0,-.08,-75).rotation.x=-Math.PI/2;
 for(let z=8;z>-190;z-=8)for(let x of [-2.5,2.5])mesh(new THREE.BoxGeometry(.12,.025,3.5),white,x,-.045,z);
