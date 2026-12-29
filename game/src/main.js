@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 const root=document.querySelector('#app');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c8);scene.fog=new THREE.FogExp2(0xb7b5a8,.0032);
-const camera=new THREE.PerspectiveCamera( sixty=62, innerWidth/innerHeight,.1,420);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,420);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
