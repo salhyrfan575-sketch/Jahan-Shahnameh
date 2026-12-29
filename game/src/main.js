@@ -17,9 +17,43 @@ mesh(new THREE.PlaneGeometry(300,300),sand,0,-.2,-70).rotation.x=-Math.PI/2;mesh
 for(let z=8;z>-190;z-=8)for(let x of [-2.5,2.5])mesh(new THREE.BoxGeometry(.12,.025,3.5),white,x,-.045,z);
 for(let s of [-1,1])for(let i=0;i<20;i++){let z=-i*9-5,x=s*(12+(i%3)*1.5),h=5+(i%4)*1.5;mesh(new THREE.BoxGeometry(5,h,5),beige,x,h/2-.15,z);mesh(new THREE.BoxGeometry(3.5,h*.25,.08),glass,x,h*.62,z+2.55);let tx=s*(8.7+i%2);mesh(new THREE.CylinderGeometry(.13,.2,3.5,9),trunk,tx,1.75,z);for(let a=0;a<7;a++){let q=a*Math.PI*2/7,l=mesh(new THREE.ConeGeometry(.17,2,6),palm,tx+Math.cos(q)*.8,3.2,z+Math.sin(q)*.8);l.rotation.z=-Math.cos(q)*.8;l.rotation.x=Math.sin(q)*.8}}
 const car=new THREE.Group();scene.add(car);car.position.set(0,0,2);
-mesh(new THREE.BoxGeometry(1.86,.52,4.35),burgundy,0,.68,0,car);mesh(new THREE.BoxGeometry(1.58,.65,2.15),burgundy,0,1.22,.05,car);mesh(new THREE.BoxGeometry(1.38,.42,1.65),glass,0,1.32,-.05,car);
-const wheels=[];for(let s of [-1,1])for(let z of [-1.35,1.35]){let w=mesh(new THREE.CylinderGeometry(.39,.39,.23,28),rubber,s*.94,.43,z,car);w.rotation.z=Math.PI/2;let rim=mesh(new THREE.CylinderGeometry(.23,.23,.245,24),alloy,s*1.07,.43,z,car);rim.rotation.z=Math.PI/2;wheels.push(w,rim)}
-for(let s of [-1,1])mesh(new THREE.BoxGeometry(.45,.16,.06),mat(0xe10c20,.2),s*.62,.88,2.2,car);
+// Detailed procedural sedan body, inspired by the proportions of a Dena Plus Turbo.
+const paint=new THREE.MeshPhysicalMaterial({color:0x720b28,roughness:.24,metalness:.62,clearcoat:1,clearcoatRoughness:.16});
+const chrome=mat(0xc5cbd0,.2,.9),darkTrim=mat(0x171a1c,.42,.25),lampRed=new THREE.MeshStandardMaterial({color:0xf20b24,emissive:0x8b0010,emissiveIntensity:.7}),lampWhite=new THREE.MeshStandardMaterial({color:0xf4f5ff,emissive:0x9caaff,emissiveIntensity:.35});
+mesh(new THREE.BoxGeometry(1.92,.48,4.55),paint,0,.68,0,car);
+mesh(new THREE.BoxGeometry(1.84,.18,4.2),darkTrim,0,.45,0,car);
+mesh(new THREE.BoxGeometry(1.78,.30,1.12),paint,0,.96,-1.62,car);
+mesh(new THREE.BoxGeometry(1.78,.28,.92),paint,0,.94,1.78,car);
+mesh(new THREE.BoxGeometry(1.66,.68,2.18),paint,0,1.27,-.05,car);
+mesh(new THREE.BoxGeometry(1.52,.42,1.72),glass,0,1.30,-.10,car);
+mesh(new THREE.BoxGeometry(1.48,.35,.32),paint,0,1.28,-1.27,car);
+mesh(new THREE.BoxGeometry(1.48,.35,.32),paint,0,1.28,1.08,car);
+// Front and rear glass, bumpers, grille and license plate.
+mesh(new THREE.BoxGeometry(1.48,.055,.82),glass,0,1.42,-1.16,car);
+mesh(new THREE.BoxGeometry(1.48,.055,.72),glass,0,1.42,.98,car);
+mesh(new THREE.BoxGeometry(1.88,.18,.16),darkTrim,0,.57,-2.27,car);
+mesh(new THREE.BoxGeometry(1.88,.18,.16),darkTrim,0,.57,2.27,car);
+mesh(new THREE.BoxGeometry(.78,.20,.045),darkTrim,0,.78,-2.34,car);
+mesh(new THREE.BoxGeometry(.62,.12,.035),chrome,0,.78,-2.37,car);
+mesh(new THREE.BoxGeometry(.55,.16,.035),white,0,.72,2.36,car);
+for(let s of [-1,1]){
+ mesh(new THREE.BoxGeometry(.40,.19,.075),lampRed,s*.68,.83,2.34,car);
+ mesh(new THREE.BoxGeometry(.38,.13,.06),lampWhite,s*.68,.92,-2.32,car);
+ mesh(new THREE.BoxGeometry(.12,.12,.30),paint,s*.98,1.17,-.78,car);
+ mesh(new THREE.BoxGeometry(.14,.08,.22),glass,s*1.03,1.19,-.78,car);
+ mesh(new THREE.BoxGeometry(.045,.045,.62),chrome,s*.91,.91,-.12,car);
+ mesh(new THREE.BoxGeometry(.045,.045,.62),chrome,s*.91,.91,.72,car);
+}
+const wheels=[];
+for(let s of [-1,1])for(let z of [-1.48,1.48]){
+ const tire=mesh(new THREE.CylinderGeometry(.405,.405,.25,40),rubber,s*.96,.43,z,car);tire.rotation.z=Math.PI/2;wheels.push(tire);
+ for(let side of [-1,1]){
+  const x=s*.96+side*.135;
+  const disc=mesh(new THREE.CylinderGeometry(.285,.285,.025,32),alloy,x,.43,z,car);disc.rotation.z=Math.PI/2;
+  const hub=mesh(new THREE.CylinderGeometry(.075,.075,.035,20),chrome,x+side*.018,.43,z,car);hub.rotation.z=Math.PI/2;
+  for(let a=0;a<10;a++){const q=a*Math.PI*2/10;const spoke=mesh(new THREE.BoxGeometry(.025,.045,.22),chrome,x+side*.02,.43+Math.sin(q)*.12,z+Math.cos(q)*.12,car);spoke.rotation.x=-q;}
+ }
+}
 const traffic=[];for(let i=0;i<6;i++){let g=new THREE.Group();g.position.set((i%3-1)*3,-0,-22-i*25);scene.add(g);mesh(new THREE.BoxGeometry(1.8,.65,3.6),mat([0xd4d3cc,0x344c50,0x9b7a3d][i%3],.3,.35),0,.65,0,g);mesh(new THREE.BoxGeometry(1.4,.5,1.7),glass,0,1.15,-.1,g);traffic.push(g)}
 let speed=0,steer=0,started=false;const key={left:false,right:false,gas:false,brake:false};document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();key[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>key[k]=false))});
 const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'};addEventListener('keydown',e=>{if(map[e.key])key[map[e.key]]=true});addEventListener('keyup',e=>{if(map[e.key])key[map[e.key]]=false});
